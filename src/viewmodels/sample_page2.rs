@@ -1,8 +1,28 @@
 use slint::{ComponentHandle, Weak};
 
-use crate::services::{Sample2ComputeParams, Sample2ComputeResult, ServicesApi};
+use crate::{
+    services::{Sample2ComputeParams, Sample2ComputeResult, ServicesApi},
+    slint_bridge,
+};
 
 pub struct SamplePage2Manager {}
+
+#[derive(Clone)]
+struct SamplePage2Channels {
+    api: ServicesApi,
+    navigate: (flume::Sender<bool>, flume::Receiver<bool>),
+    register: (flume::Sender<()>, flume::Receiver<()>),
+}
+
+impl SamplePage2Channels {
+    pub fn new(api: ServicesApi) -> Self {
+        Self {
+            api,
+            navigate: flume::unbounded(),
+            register: flume::unbounded(),
+        }
+    }
+}
 
 impl SamplePage2Manager {
     pub fn new(
@@ -12,9 +32,46 @@ impl SamplePage2Manager {
         let (compute_sender, compute_receiver) = flume::unbounded::<Sample2ComputeResult>();
 
         let store = ui.global::<crate::slint_bridge::Sample2Store>();
+        let ch = SamplePage2Channels::new(api.clone());
 
-        let ui_handle = ui.as_weak();
-        store.on_go_back(move || if let Some(ui) = ui_handle.upgrade() {});
+        {
+            let ch = ch.clone();
+            let mut nav_handler = crate::services::NavEventHandlers::new();
+            
+            nav_handler.on_enter(|uri, ui| {
+                if let crate::services::NavURI::Sample2(payload) = uri {
+                    println!("Entered Sample Page 2 with message: {}", payload.message);
+                    let store = ui.global::<crate::slint_bridge::Sample2Store>();
+                    store.set_nav_payload(payload.clone());
+                }
+            });
+            
+            nav_handler.on_leave(|_, _| {
+                println!("Leaving Sample Page 2");
+            });
+            
+            nav_handler.allow_navigate(move |_, ui| {
+                let store = ui.global::<slint_bridge::Sample2Store>();
+                let is_loading = store.get_loading();
+                if is_loading {
+                    println!("Cannot navigate: Sample Page 2 is loading");
+                    return false;
+                }
+                println!("Navigation allowed from Sample Page 2");
+                true
+            });
+
+            ch.api.nav_service.register(
+                slint_bridge::NavPage::SamplePage2,
+                nav_handler,
+                ch.register.0.clone(),
+            )?;
+        }
+
+        let ch_clone = ch.clone();
+        store.on_go_back(move || {
+            let _ = ch_clone.api.nav_service.back(ch_clone.navigate.0.clone());
+        });
 
         let api_clone = api.clone();
         store.on_compute(move || {

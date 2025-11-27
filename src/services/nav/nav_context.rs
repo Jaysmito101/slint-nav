@@ -54,6 +54,7 @@ impl NavServiceContext {
     }
 
     fn navigate_internal(&mut self, uri: NavURI, direction: NavDirection) -> bool {
+        println!("Current URI: {:?}, Target URI: {:?}", self.current_uri, uri);
         let Some(ui) = self.ui.upgrade() else {
             eprintln!("NavService: UI not available for navigation");
             return false;
@@ -70,7 +71,7 @@ impl NavServiceContext {
         }
 
         let allowed = self
-            .with_handlers(uri.id(), |handlers| {
+            .with_handlers(self.current_uri.id(), |handlers| {
                 if let Some(allow_navigate) = &handlers.allow_navigate {
                     allow_navigate(&uri, &ui)
                 } else {

@@ -1,6 +1,9 @@
 use slint::{ComponentHandle, Weak};
 
-use crate::services::{Sample1FetchParams, Sample1FetchResult, ServicesApi};
+use crate::{
+    services::{Sample1FetchParams, Sample1FetchResult, ServicesApi},
+    slint_bridge,
+};
 
 #[derive(Debug, Clone)]
 pub struct Sample1Payload {
@@ -8,6 +11,23 @@ pub struct Sample1Payload {
 }
 
 pub struct SamplePage1Manager {}
+
+#[derive(Clone)]
+struct SamplePage1Channels {
+    api: ServicesApi,
+    navigate: (flume::Sender<bool>, flume::Receiver<bool>),
+    register: (flume::Sender<()>, flume::Receiver<()>),
+}
+
+impl SamplePage1Channels {
+    pub fn new(api: ServicesApi) -> Self {
+        Self {
+            api,
+            navigate: flume::unbounded(),
+            register: flume::unbounded(),
+        }
+    }
+}
 
 impl SamplePage1Manager {
     pub fn new(
@@ -17,9 +37,46 @@ impl SamplePage1Manager {
         let (fetch_sender, fetch_receiver) = flume::unbounded::<Sample1FetchResult>();
 
         let store = ui.global::<crate::slint_bridge::Sample1Store>();
+        let ch = SamplePage1Channels::new(api.clone());
 
-        let ui_handle = ui.as_weak();
-        store.on_go_back(move || if let Some(ui) = ui_handle.upgrade() {});
+        {
+            let ch = ch.clone();
+            let mut nav_handler = crate::services::NavEventHandlers::new();
+            
+            nav_handler.on_enter(|uri, ui| {
+                if let crate::services::NavURI::Sample1(payload) = uri {
+                    println!("Entered Sample Page 1 with message: {}", payload.message);
+                    let store = ui.global::<crate::slint_bridge::Sample1Store>();
+                    store.set_message(payload.message.clone().into());
+                }
+            });
+            
+            nav_handler.on_leave(|_, _| {
+                println!("Leaving Sample Page 1");
+            });
+            
+            nav_handler.allow_navigate(move |_, ui| {
+                let store = ui.global::<slint_bridge::Sample1Store>();
+                let is_loading = store.get_loading();
+                if is_loading {
+                    println!("Cannot navigate: Sample Page 1 is loading");
+                    return false;
+                }
+                println!("Navigation allowed from Sample Page 1");
+                true
+            });
+
+            ch.api.nav_service.register(
+                slint_bridge::NavPage::SamplePage1,
+                nav_handler,
+                ch.register.0.clone(),
+            )?;
+        }
+
+        let ch_clone = ch.clone();
+        store.on_go_back(move || {
+            let _ = ch_clone.api.nav_service.back(ch_clone.navigate.0.clone());
+        });
 
         let api_clone = api.clone();
         store.on_fetch_data(move || {
