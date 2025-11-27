@@ -1,0 +1,20 @@
+import { VerticalBox, HorizontalBox, Button, ScrollView } from "std-widgets.slint";
+
+import { HomePage } from "pages/home.slint";
+import { SamplePage1 } from "pages/sample1.slint";
+import { SamplePage2 } from "pages/sample2.slint";
+
+import { HomePageStore, Sample1Store, Sample2Store } from "stores.slint";
+
+export { HomePageStore, Sample1Store, Sample2Store }
+
+export component AppWindow inherits Window {
+    title: "Slint Nav Sample App";
+    width: 800px;
+    height: 600px;
+    background: #1e1e2e;
+
+    if HomePageStore.current-page == 0: HomePage {}
+    if HomePageStore.current-page == 1: SamplePage1 {}
+    if HomePageStore.current-page == 2: SamplePage2 {}
+}

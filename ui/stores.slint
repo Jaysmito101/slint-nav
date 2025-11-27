@@ -1,0 +1,22 @@
+export global HomePageStore {
+    in-out property <int> current-page: 0;
+
+    callback navigate-to-sample1();
+    callback navigate-to-sample2();
+}
+
+export global Sample1Store {
+    in-out property <string> result: "Click 'Fetch Data' to load content from API";
+    in-out property <bool> loading: false;
+
+    callback go-back();
+    callback fetch-data();
+}
+
+export global Sample2Store {
+    in-out property <string> result: "Click 'Run Compute' to perform a calculation";
+    in-out property <bool> loading: false;
+
+    callback go-back();
+    callback compute();
+}
