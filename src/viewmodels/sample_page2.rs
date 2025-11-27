@@ -5,15 +5,15 @@ use crate::services::{Sample2ComputeParams, Sample2ComputeResult, ServicesApi};
 pub struct SamplePage2Manager {}
 
 impl SamplePage2Manager {
-    pub fn new(ui: &crate::AppWindow, api: ServicesApi) -> Result<Self, crate::Error> {
+    pub fn new(ui: &crate::slint_bridge::AppWindow, api: ServicesApi) -> Result<Self, crate::Error> {
         let (compute_sender, compute_receiver) = flume::unbounded::<Sample2ComputeResult>();
 
-        let store = ui.global::<crate::Sample2Store>();
+        let store = ui.global::<crate::slint_bridge::Sample2Store>();
 
         let ui_handle = ui.as_weak();
         store.on_go_back(move || {
             if let Some(ui) = ui_handle.upgrade() {
-                ui.global::<crate::HomePageStore>().set_current_page(0);
+                ui.global::<crate::slint_bridge::HomePageStore>().set_current_page(0);
             }
         });
 
@@ -33,7 +33,7 @@ impl SamplePage2Manager {
 
     fn start_response_handler(
         receiver: flume::Receiver<Sample2ComputeResult>,
-        ui: Weak<crate::AppWindow>,
+        ui: Weak<crate::slint_bridge::AppWindow>,
         _api: ServicesApi,
     ) -> Result<(), crate::Error> {
         let _ = slint::spawn_local(async move {
@@ -41,7 +41,7 @@ impl SamplePage2Manager {
                 match receiver.recv_async().await {
                     Ok(compute_result) => {
                         if let Some(handle) = ui.upgrade() {
-                            let store = handle.global::<crate::Sample2Store>();
+                            let store = handle.global::<crate::slint_bridge::Sample2Store>();
                             store.set_result(slint::format!(
                                 "Task: {}\nResult: {}\nTime: {}ms\n{}",
                                 compute_result.task_name,

@@ -19,7 +19,7 @@ pub struct ViewModels {
 }
 
 pub fn initialize(
-    ui: &crate::AppWindow,
+    ui: &crate::slint_bridge::AppWindow,
     api: ServicesApi,
 ) -> Result<Arc<ViewModels>, crate::Error> {
     let home_page = HomePageManager::new(ui, api.clone())?;

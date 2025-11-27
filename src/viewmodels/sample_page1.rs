@@ -5,15 +5,15 @@ use crate::services::{Sample1FetchParams, Sample1FetchResult, ServicesApi};
 pub struct SamplePage1Manager {}
 
 impl SamplePage1Manager {
-    pub fn new(ui: &crate::AppWindow, api: ServicesApi) -> Result<Self, crate::Error> {
+    pub fn new(ui: &crate::slint_bridge::AppWindow, api: ServicesApi) -> Result<Self, crate::Error> {
         let (fetch_sender, fetch_receiver) = flume::unbounded::<Sample1FetchResult>();
 
-        let store = ui.global::<crate::Sample1Store>();
+        let store = ui.global::<crate::slint_bridge::Sample1Store>();
 
         let ui_handle = ui.as_weak();
         store.on_go_back(move || {
             if let Some(ui) = ui_handle.upgrade() {
-                ui.global::<crate::HomePageStore>().set_current_page(0);
+                ui.global::<crate::slint_bridge::HomePageStore>().set_current_page(0);
             }
         });
 
@@ -33,7 +33,7 @@ impl SamplePage1Manager {
 
     fn start_response_handler(
         receiver: flume::Receiver<Sample1FetchResult>,
-        ui: Weak<crate::AppWindow>,
+        ui: Weak<crate::slint_bridge::AppWindow>,
         _api: ServicesApi,
     ) -> Result<(), crate::Error> {
         let _ = slint::spawn_local(async move {
@@ -41,7 +41,7 @@ impl SamplePage1Manager {
                 match receiver.recv_async().await {
                     Ok(fetch_result) => {
                         if let Some(handle) = ui.upgrade() {
-                            let store = handle.global::<crate::Sample1Store>();
+                            let store = handle.global::<crate::slint_bridge::Sample1Store>();
                             store.set_result(slint::format!(
                                 "Status: {}\nTime: {}ms\nContent:\n{}",
                                 fetch_result.status_code,
