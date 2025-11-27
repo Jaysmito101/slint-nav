@@ -73,7 +73,6 @@ macro_rules! define_service {
     ) => {
         paste::paste! {
             $(#[$meta])*
-            #[derive(Clone)]
             pub enum [<$ServiceName Command>] {
                 $(
                     $CommandVariant(
@@ -142,5 +141,69 @@ macro_rules! define_service {
     };
     (@handle_response $(#[$other:meta])* => $response:ident) => {
         Ok($response)
+    };
+}
+
+/// Generates a struct with optional callback fields and setter methods for each.
+///
+/// # Example
+/// ```ignore
+/// callback_struct! {
+///     pub struct NavEventHandlers {
+///         on_navigate: Fn(&NavURI, &AppWindow),
+///         on_leave: Fn(&NavURI, &AppWindow),
+///         allow_navigate: Fn(&NavURI, &AppWindow) -> bool,
+///     }
+/// }
+/// ```
+///
+/// This generates:
+/// - A struct with `Option<Box<dyn ...>>` fields
+/// - A `new()` constructor with all fields set to `None`
+/// - Setter methods like `on_navigate(&mut self, f: impl Fn(...) + 'static) -> &mut Self`
+#[macro_export]
+macro_rules! callback_struct {
+    (
+        $(#[$meta:meta])*
+        $name:ident {
+            $(
+                $(#[$field_meta:meta])*
+                $field:ident : Fn($($arg:ty),* $(,)?) $(-> $ret:ty)?
+            ),* $(,)?
+        }
+    ) => {
+        $(#[$meta])*
+        pub struct $name {
+            $(
+                $(#[$field_meta])*
+                $field: Option<Box<dyn Fn($($arg),*) $(-> $ret)?>>,
+            )*
+        }
+
+        impl $name {
+            pub fn new() -> Self {
+                Self {
+                    $(
+                        $field: None,
+                    )*
+                }
+            }
+
+            $(
+                pub fn $field<F>(&mut self, f: F) -> &mut Self
+                where
+                    F: Fn($($arg),*) $(-> $ret)? + 'static,
+                {
+                    self.$field = Some(Box::new(f));
+                    self
+                }
+            )*
+        }
+
+        impl Default for $name {
+            fn default() -> Self {
+                Self::new()
+            }
+        }
     };
 }
