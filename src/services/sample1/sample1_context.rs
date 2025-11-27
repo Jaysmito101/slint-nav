@@ -4,7 +4,6 @@ use super::{Sample1FetchParams, Sample1FetchResult};
 
 scoped_struct! {
     pub(super) struct Sample1RequestPayload {
-        id: u32,
         params: Sample1FetchParams,
         response_sender: flume::Sender<Sample1FetchResult>,
         start_time: std::time::Instant,
@@ -13,12 +12,10 @@ scoped_struct! {
 
 impl Sample1RequestPayload {
     pub(super) fn new(
-        id: u32,
         params: Sample1FetchParams,
         response_sender: flume::Sender<Sample1FetchResult>,
     ) -> Self {
         Self {
-            id,
             params,
             response_sender,
             start_time: std::time::Instant::now(),
@@ -56,7 +53,7 @@ impl Sample1ServiceContext {
         let (cancel_tx, cancel_rx) = flume::bounded::<()>(1);
         self.pending_requests.insert(id, cancel_tx);
 
-        let payload = Sample1RequestPayload::new(id, params, responder);
+        let payload = Sample1RequestPayload::new(params, responder);
 
         self.tokio_handle.spawn(async move {
             let result = Self::do_fetch(payload.params.clone(), cancel_rx).await;

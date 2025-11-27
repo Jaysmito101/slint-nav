@@ -4,7 +4,6 @@ use super::{Sample2ComputeParams, Sample2ComputeResult};
 
 scoped_struct! {
     pub(super) struct Sample2RequestPayload {
-        id: u32,
         params: Sample2ComputeParams,
         response_sender: flume::Sender<Sample2ComputeResult>,
         start_time: std::time::Instant,
@@ -13,12 +12,10 @@ scoped_struct! {
 
 impl Sample2RequestPayload {
     pub(super) fn new(
-        id: u32,
         params: Sample2ComputeParams,
         response_sender: flume::Sender<Sample2ComputeResult>,
     ) -> Self {
         Self {
-            id,
             params,
             response_sender,
             start_time: std::time::Instant::now(),
@@ -52,8 +49,8 @@ impl Sample2ServiceContext {
         params: Sample2ComputeParams,
         responder: flume::Sender<Sample2ComputeResult>,
     ) -> Result<(), crate::Error> {
-        let id = self.next_request_id();
-        let payload = Sample2RequestPayload::new(id, params, responder);
+        let _id = self.next_request_id();
+        let payload = Sample2RequestPayload::new(params, responder);
 
         self.tokio_handle.spawn_blocking(async move || {
             let result = Self::do_compute(payload.params.clone()).await;
