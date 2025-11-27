@@ -78,6 +78,21 @@ impl SamplePage1Manager {
             let _ = ch_clone.api.nav_service.back(ch_clone.navigate.0.clone());
         });
 
+        let ch_clone = ch.clone();
+        store.on_go_next(move || {
+            let _ = ch_clone.api.nav_service.forward(ch_clone.navigate.0.clone());
+        });
+
+        let ch_clone = ch.clone();
+        store.on_navigate_to_sample2(move || {
+            let _ = ch_clone.api.nav_service.navigate_to(
+                crate::services::NavURI::Sample2(slint_bridge::Sample2Payload {
+                    message: "Hello from Sample Page 1".into(),
+                }),
+                ch_clone.navigate.0.clone(),
+            );
+        });
+
         let api_clone = api.clone();
         store.on_fetch_data(move || {
             let params = Sample1FetchParams {

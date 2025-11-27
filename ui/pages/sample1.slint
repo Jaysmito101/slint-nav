@@ -6,6 +6,8 @@ export component SamplePage1 inherits Rectangle {
     in-out property <string> message: "";
 
     callback go-back();
+    callback go-next();
+    callback navigate-to-sample2();
     callback fetch-data();
 
     background: #1e1e2e;
@@ -15,11 +17,21 @@ export component SamplePage1 inherits Rectangle {
         spacing: 20px;
 
         HorizontalLayout {
-            alignment: start;
+            alignment: space-between;
             
             Button {
-                text: "← Back to Home";
+                text: "← Back";
                 clicked => { root.go-back(); }
+            }
+
+            Button {
+                text: "Go to Sample 2 →";
+                clicked => { root.navigate-to-sample2(); }
+            }
+
+            Button {
+                text: "Next →";
+                clicked => { root.go-next(); }
             }
         }
 

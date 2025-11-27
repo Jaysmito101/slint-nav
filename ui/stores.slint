@@ -25,6 +25,8 @@ export global Sample1Store {
     in-out property <string> message: "";
 
     callback go-back();
+    callback go-next();
+    callback navigate-to-sample2();
     callback fetch-data();
 }
 
@@ -34,5 +36,7 @@ export global Sample2Store {
     in-out property <Sample2Payload> nav-payload;
 
     callback go-back();
+    callback go-next();
+    callback navigate-to-sample1();
     callback compute();
 }

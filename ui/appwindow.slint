@@ -22,6 +22,8 @@ export component AppWindow inherits Window {
         loading <=> Sample1Store.loading;
         message <=> Sample1Store.message;
         go-back => { Sample1Store.go-back(); }
+        go-next => { Sample1Store.go-next(); }
+        navigate-to-sample2 => { Sample1Store.navigate-to-sample2(); }
         fetch-data => { Sample1Store.fetch-data(); }
     }
     if NavStore.current-page == NavPage.SamplePage2: SamplePage2 {
@@ -29,6 +31,8 @@ export component AppWindow inherits Window {
         loading <=> Sample2Store.loading;
         payload <=> Sample2Store.nav-payload;
         go-back => { Sample2Store.go-back(); }
+        go-next => { Sample2Store.go-next(); }
+        navigate-to-sample1 => { Sample2Store.navigate-to-sample1(); }
         compute => { Sample2Store.compute(); }
     }
 }

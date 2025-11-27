@@ -73,6 +73,21 @@ impl SamplePage2Manager {
             let _ = ch_clone.api.nav_service.back(ch_clone.navigate.0.clone());
         });
 
+        let ch_clone = ch.clone();
+        store.on_go_next(move || {
+            let _ = ch_clone.api.nav_service.forward(ch_clone.navigate.0.clone());
+        });
+
+        let ch_clone = ch.clone();
+        store.on_navigate_to_sample1(move || {
+            let _ = ch_clone.api.nav_service.navigate_to(
+                crate::services::NavURI::Sample1(crate::viewmodels::Sample1Payload {
+                    message: "Hello from Sample Page 2".to_string(),
+                }),
+                ch_clone.navigate.0.clone(),
+            );
+        });
+
         let api_clone = api.clone();
         store.on_compute(move || {
             let params = Sample2ComputeParams {
