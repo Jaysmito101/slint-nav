@@ -1,7 +1,12 @@
 import { VerticalBox, Button, ScrollView } from "std-widgets.slint";
-import { Sample1Store } from "../stores.slint";
 
 export component SamplePage1 inherits Rectangle {
+    in-out property <string> result: "Click 'Fetch Data' to load content from API";
+    in-out property <bool> loading: false;
+
+    callback go-back();
+    callback fetch-data();
+
     background: #1e1e2e;
 
     VerticalBox {
@@ -13,7 +18,7 @@ export component SamplePage1 inherits Rectangle {
             
             Button {
                 text: "← Back to Home";
-                clicked => { Sample1Store.go-back(); }
+                clicked => { root.go-back(); }
             }
         }
 
@@ -37,12 +42,9 @@ export component SamplePage1 inherits Rectangle {
             alignment: center;
 
             Button {
-                text: Sample1Store.loading ? "Loading..." : "Fetch Data";
-                enabled: !Sample1Store.loading;
-                clicked => { 
-                    Sample1Store.loading = true;
-                    Sample1Store.fetch-data(); 
-                }
+                text: root.loading ? "Loading..." : "Fetch Data";
+                enabled: !root.loading;
+                clicked => { root.loading = true; root.fetch-data(); }
             }
         }
 
@@ -56,7 +58,7 @@ export component SamplePage1 inherits Rectangle {
                     padding: 16px;
 
                     Text {
-                        text: Sample1Store.result;
+                        text: root.result;
                         font-size: 12px;
                         color: #cdd6f4;
                         wrap: word-wrap;

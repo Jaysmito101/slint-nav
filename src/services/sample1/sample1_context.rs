@@ -25,15 +25,13 @@ impl Sample1RequestPayload {
 
 #[allow(dead_code)]
 pub(super) struct Sample1ServiceContext {
-    tokio_handle: tokio::runtime::Handle,
     request_counter: u32,
     pending_requests: std::collections::HashMap<u32, flume::Sender<()>>,
 }
 
 impl Sample1ServiceContext {
-    pub(super) fn new(tokio_handle: tokio::runtime::Handle) -> Self {
+    pub(super) fn new() -> Self {
         Self {
-            tokio_handle,
             request_counter: 0,
             pending_requests: std::collections::HashMap::new(),
         }
@@ -55,7 +53,6 @@ impl Sample1ServiceContext {
 
         let payload = Sample1RequestPayload::new(params, responder);
 
-        self.tokio_handle.spawn(async move {
             let result = Self::do_fetch(payload.params.clone(), cancel_rx).await;
             
             let fetch_time_ms = payload.start_time.elapsed().as_millis() as u64;
@@ -73,8 +70,7 @@ impl Sample1ServiceContext {
                 Err(e) => {
                     eprintln!("Fetch error: {}", e);
                 }
-            }
-        });
+            };
 
         Ok(())
     }

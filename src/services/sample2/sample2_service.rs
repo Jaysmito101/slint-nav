@@ -12,7 +12,7 @@ pub struct Sample2Service {
 impl Sample2ServiceApi {
     pub fn start_service(
         self,
-        tokio_handle: tokio::runtime::Handle,
+        _tokio_handle: tokio::runtime::Handle,
         _api: ServicesApi,
     ) -> Result<Sample2Service, crate::Error> {
         let sample2_service = Sample2Service { api: self.clone() };
@@ -20,12 +20,13 @@ impl Sample2ServiceApi {
 
         std::thread::spawn(move || {
             smol::block_on(async move {
-                let mut context = Sample2ServiceContext::new(tokio_handle);
+                let mut context = Sample2ServiceContext::new();
 
                 loop {
                     match sample2_api.commands.1.recv_async().await {
                         Ok(command) => match command {
                             Sample2ServiceCommand::ComputeTask(params, responder) => {
+                                println!("sdfhndfgujikhdf");
                                 context.handle_compute_task(params, responder).await
                             }
                             Sample2ServiceCommand::GetStatus(responder) => {

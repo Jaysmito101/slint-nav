@@ -25,15 +25,13 @@ impl Sample2RequestPayload {
 
 #[allow(dead_code)]
 pub(super) struct Sample2ServiceContext {
-    tokio_handle: tokio::runtime::Handle,
     request_counter: u32,
     total_tasks_completed: u64,
 }
 
 impl Sample2ServiceContext {
-    pub(super) fn new(tokio_handle: tokio::runtime::Handle) -> Self {
+    pub(super) fn new() -> Self {
         Self {
-            tokio_handle,
             request_counter: 0,
             total_tasks_completed: 0,
         }
@@ -52,8 +50,9 @@ impl Sample2ServiceContext {
         let _id = self.next_request_id();
         let payload = Sample2RequestPayload::new(params, responder);
 
-        self.tokio_handle.spawn_blocking(async move || {
+            println!("Starting compute......");
             let result = Self::do_compute(payload.params.clone()).await;
+            println!("Finished compute...");
             
             let compute_time_ms = payload.start_time.elapsed().as_millis() as u64;
             
@@ -71,7 +70,6 @@ impl Sample2ServiceContext {
                     eprintln!("Compute error: {}", e);
                 }
             }
-        });
 
         self.total_tasks_completed += 1;
         Ok(())
@@ -89,7 +87,7 @@ impl Sample2ServiceContext {
             result = result.wrapping_add(b);
         }
 
-        tokio::time::sleep(tokio::time::Duration::from_millis(100)).await;
+        std::thread::sleep(std::time::Duration::from_millis(5000));
 
         Ok(result)
     }

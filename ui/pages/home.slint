@@ -1,7 +1,9 @@
 import { VerticalBox, Button } from "std-widgets.slint";
-import { HomePageStore } from "../stores.slint";
 
 export component HomePage inherits Rectangle {
+    callback navigate-to-sample1();
+    callback navigate-to-sample2();
+
     background: #1e1e2e;
 
     VerticalBox {
@@ -34,12 +36,12 @@ export component HomePage inherits Rectangle {
 
             Button {
                 text: "Go to Sample Page 1";
-                clicked => { HomePageStore.navigate-to-sample1(); }
+                clicked => { root.navigate-to-sample1(); }
             }
 
             Button {
                 text: "Go to Sample Page 2";
-                clicked => { HomePageStore.navigate-to-sample2(); }
+                clicked => { root.navigate-to-sample2(); }
             }
         }
 
