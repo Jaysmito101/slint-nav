@@ -176,7 +176,7 @@ macro_rules! callback_struct {
         pub struct $name {
             $(
                 $(#[$field_meta])*
-                $field: Option<Box<dyn Fn($($arg),*) $(-> $ret)?>>,
+                pub(super) $field: Option<Box<dyn Fn($($arg),*) $(-> $ret)?>>,
             )*
         }
 

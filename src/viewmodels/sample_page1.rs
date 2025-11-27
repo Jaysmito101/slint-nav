@@ -10,17 +10,16 @@ pub struct Sample1Payload {
 pub struct SamplePage1Manager {}
 
 impl SamplePage1Manager {
-    pub fn new(ui: &crate::slint_bridge::AppWindow, api: ServicesApi) -> Result<Self, crate::Error> {
+    pub fn new(
+        ui: &crate::slint_bridge::AppWindow,
+        api: ServicesApi,
+    ) -> Result<Self, crate::Error> {
         let (fetch_sender, fetch_receiver) = flume::unbounded::<Sample1FetchResult>();
 
         let store = ui.global::<crate::slint_bridge::Sample1Store>();
 
         let ui_handle = ui.as_weak();
-        store.on_go_back(move || {
-            if let Some(ui) = ui_handle.upgrade() {
-                ui.global::<crate::slint_bridge::HomePageStore>().set_current_page(0);
-            }
-        });
+        store.on_go_back(move || if let Some(ui) = ui_handle.upgrade() {});
 
         let api_clone = api.clone();
         store.on_fetch_data(move || {
@@ -28,7 +27,9 @@ impl SamplePage1Manager {
                 url: "https://httpbin.org/get".to_string(),
                 label: "Sample1 Fetch".to_string(),
             };
-            let _ = api_clone.sample1_service.fetch_url(params, fetch_sender.clone());
+            let _ = api_clone
+                .sample1_service
+                .fetch_url(params, fetch_sender.clone());
         });
 
         Self::start_response_handler(fetch_receiver, ui.as_weak(), api)?;
@@ -64,7 +65,10 @@ impl SamplePage1Manager {
             }
         })
         .inspect_err(|e| {
-            eprintln!("Failed to spawn SamplePage1Manager response handler task: {}", e);
+            eprintln!(
+                "Failed to spawn SamplePage1Manager response handler task: {}",
+                e
+            );
         });
 
         Ok(())

@@ -1,3 +1,4 @@
+mod nav_context;
 pub mod nav_service;
 pub mod nav_types;
 

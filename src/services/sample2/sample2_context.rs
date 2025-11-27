@@ -50,26 +50,29 @@ impl Sample2ServiceContext {
         let _id = self.next_request_id();
         let payload = Sample2RequestPayload::new(params, responder);
 
-            println!("Starting compute......");
-            let result = Self::do_compute(payload.params.clone()).await;
-            println!("Finished compute...");
-            
-            let compute_time_ms = payload.start_time.elapsed().as_millis() as u64;
-            
-            match result {
-                Ok(result_value) => {
-                    let response = Sample2ComputeResult {
-                        task_name: payload.params.task_name,
-                        result_value,
-                        compute_time_ms,
-                        message: format!("Completed {} iterations successfully", payload.params.iterations),
-                    };
-                    let _ = payload.response_sender.send(response);
-                }
-                Err(e) => {
-                    eprintln!("Compute error: {}", e);
-                }
+        println!("Starting compute......");
+        let result = Self::do_compute(payload.params.clone()).await;
+        println!("Finished compute...");
+
+        let compute_time_ms = payload.start_time.elapsed().as_millis() as u64;
+
+        match result {
+            Ok(result_value) => {
+                let response = Sample2ComputeResult {
+                    task_name: payload.params.task_name,
+                    result_value,
+                    compute_time_ms,
+                    message: format!(
+                        "Completed {} iterations successfully",
+                        payload.params.iterations
+                    ),
+                };
+                let _ = payload.response_sender.send(response);
             }
+            Err(e) => {
+                eprintln!("Compute error: {}", e);
+            }
+        }
 
         self.total_tasks_completed += 1;
         Ok(())

@@ -53,24 +53,24 @@ impl Sample1ServiceContext {
 
         let payload = Sample1RequestPayload::new(params, responder);
 
-            let result = Self::do_fetch(payload.params.clone(), cancel_rx).await;
-            
-            let fetch_time_ms = payload.start_time.elapsed().as_millis() as u64;
-            
-            match result {
-                Ok((content, status_code)) => {
-                    let response = Sample1FetchResult {
-                        label: payload.params.label,
-                        content,
-                        status_code,
-                        fetch_time_ms,
-                    };
-                    let _ = payload.response_sender.send(response);
-                }
-                Err(e) => {
-                    eprintln!("Fetch error: {}", e);
-                }
-            };
+        let result = Self::do_fetch(payload.params.clone(), cancel_rx).await;
+
+        let fetch_time_ms = payload.start_time.elapsed().as_millis() as u64;
+
+        match result {
+            Ok((content, status_code)) => {
+                let response = Sample1FetchResult {
+                    label: payload.params.label,
+                    content,
+                    status_code,
+                    fetch_time_ms,
+                };
+                let _ = payload.response_sender.send(response);
+            }
+            Err(e) => {
+                eprintln!("Fetch error: {}", e);
+            }
+        };
 
         Ok(())
     }
@@ -83,7 +83,7 @@ impl Sample1ServiceContext {
         let response = client.get(&params.url).send().await?;
         let status = response.status().as_u16();
         let body = response.text().await?;
-        
+
         let content = if body.len() > 500 {
             format!("{}... (truncated)", &body[..500])
         } else {

@@ -47,21 +47,20 @@ pub fn initialize(
 ) -> Result<Arc<Services>, crate::Error> {
     let api = ServicesApi::new();
 
-    let sample1 = api.sample1_service.clone().start_service(
-        tokio_handle.clone(),
-        api.clone(),
-    )?;
+    let sample1 = api
+        .sample1_service
+        .clone()
+        .start_service(tokio_handle.clone(), api.clone())?;
 
-    let sample2 = api.sample2_service.clone().start_service(
-        tokio_handle.clone(),
-        api.clone(),
-    )?;
+    let sample2 = api
+        .sample2_service
+        .clone()
+        .start_service(tokio_handle.clone(), api.clone())?;
 
-    let nav = api.nav_service.clone().start_service(
-        ui,
-        tokio_handle,
-        api.clone(),
-    )?;
+    let nav = api
+        .nav_service
+        .clone()
+        .start_service(ui, tokio_handle, api.clone())?;
 
     let services = Services {
         sample1,

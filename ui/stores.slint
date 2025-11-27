@@ -4,9 +4,17 @@ export struct Sample2Payload {
     message: string
 }
 
-export global HomePageStore {
-    in-out property <int> current-page: 0;
+export enum NavPage {
+    HomePage,
+    SamplePage1,
+    SamplePage2,
+}
 
+export global NavStore {
+    in-out property <NavPage> current-page: NavPage.HomePage;
+}
+
+export global HomePageStore {
     callback navigate-to-sample1();
     callback navigate-to-sample2();
 }

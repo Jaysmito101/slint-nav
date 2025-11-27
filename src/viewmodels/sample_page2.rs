@@ -5,17 +5,16 @@ use crate::services::{Sample2ComputeParams, Sample2ComputeResult, ServicesApi};
 pub struct SamplePage2Manager {}
 
 impl SamplePage2Manager {
-    pub fn new(ui: &crate::slint_bridge::AppWindow, api: ServicesApi) -> Result<Self, crate::Error> {
+    pub fn new(
+        ui: &crate::slint_bridge::AppWindow,
+        api: ServicesApi,
+    ) -> Result<Self, crate::Error> {
         let (compute_sender, compute_receiver) = flume::unbounded::<Sample2ComputeResult>();
 
         let store = ui.global::<crate::slint_bridge::Sample2Store>();
 
         let ui_handle = ui.as_weak();
-        store.on_go_back(move || {
-            if let Some(ui) = ui_handle.upgrade() {
-                ui.global::<crate::slint_bridge::HomePageStore>().set_current_page(0);
-            }
-        });
+        store.on_go_back(move || if let Some(ui) = ui_handle.upgrade() {});
 
         let api_clone = api.clone();
         store.on_compute(move || {
@@ -23,7 +22,9 @@ impl SamplePage2Manager {
                 task_name: "Fibonacci Sum".to_string(),
                 iterations: 1000,
             };
-            let _ = api_clone.sample2_service.compute_task(params, compute_sender.clone());
+            let _ = api_clone
+                .sample2_service
+                .compute_task(params, compute_sender.clone());
         });
 
         Self::start_response_handler(compute_receiver, ui.as_weak(), api)?;
@@ -60,7 +61,10 @@ impl SamplePage2Manager {
             }
         })
         .inspect_err(|e| {
-            eprintln!("Failed to spawn SamplePage2Manager response handler task: {}", e);
+            eprintln!(
+                "Failed to spawn SamplePage2Manager response handler task: {}",
+                e
+            );
         });
 
         Ok(())
