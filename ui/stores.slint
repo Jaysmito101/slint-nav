@@ -1,3 +1,9 @@
+
+// essentially the nav payload (this can be in slint or rust or not there at all)
+export struct Sample2Payload {
+    message: string
+}
+
 export global HomePageStore {
     in-out property <int> current-page: 0;
 
@@ -8,6 +14,7 @@ export global HomePageStore {
 export global Sample1Store {
     in-out property <string> result: "Click 'Fetch Data' to load content from API";
     in-out property <bool> loading: false;
+    in-out property <string> message: "";
 
     callback go-back();
     callback fetch-data();
@@ -16,6 +23,7 @@ export global Sample1Store {
 export global Sample2Store {
     in-out property <string> result: "Click 'Run Compute' to perform a calculation";
     in-out property <bool> loading: false;
+    in-out property <Sample2Payload> nav-payload;
 
     callback go-back();
     callback compute();

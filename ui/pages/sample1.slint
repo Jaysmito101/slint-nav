@@ -3,6 +3,7 @@ import { VerticalBox, Button, ScrollView } from "std-widgets.slint";
 export component SamplePage1 inherits Rectangle {
     in-out property <string> result: "Click 'Fetch Data' to load content from API";
     in-out property <bool> loading: false;
+    in-out property <string> message: "";
 
     callback go-back();
     callback fetch-data();
@@ -36,6 +37,13 @@ export component SamplePage1 inherits Rectangle {
             color: #a6adc8;
             horizontal-alignment: center;
             wrap: word-wrap;
+        }
+
+        Text {
+            text: "Nav Payload[defined in rust]: " + root.message;
+            font-size: 16px;
+            color: #cdd6f4;
+            horizontal-alignment: center;
         }
 
         HorizontalLayout {

@@ -2,6 +2,11 @@ use slint::{ComponentHandle, Weak};
 
 use crate::services::{Sample1FetchParams, Sample1FetchResult, ServicesApi};
 
+#[derive(Debug, Clone)]
+pub struct Sample1Payload {
+    pub message: String,
+}
+
 pub struct SamplePage1Manager {}
 
 impl SamplePage1Manager {

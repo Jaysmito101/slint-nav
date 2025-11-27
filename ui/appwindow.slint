@@ -21,12 +21,14 @@ export component AppWindow inherits Window {
     if HomePageStore.current-page == 1: SamplePage1 {
         result <=> Sample1Store.result;
         loading <=> Sample1Store.loading;
+        message <=> Sample1Store.message;
         go-back => { Sample1Store.go-back(); }
         fetch-data => { Sample1Store.fetch-data(); }
     }
     if HomePageStore.current-page == 2: SamplePage2 {
         result  <=> Sample2Store.result;
         loading <=> Sample2Store.loading;
+        payload <=> Sample2Store.nav-payload;
         go-back => { Sample2Store.go-back(); }
         compute => { Sample2Store.compute(); }
     }

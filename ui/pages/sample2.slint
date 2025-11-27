@@ -1,8 +1,10 @@
 import { VerticalBox, Button, ScrollView } from "std-widgets.slint";
+import { Sample2Payload } from "../stores.slint";
 
 export component SamplePage2 inherits Rectangle {
     in-out property <string> result: "Click 'Run Compute' to perform a calculation";
     in-out property <bool> loading: false;
+    in-out property <Sample2Payload> payload;
 
     callback go-back();
     callback compute();
@@ -36,6 +38,13 @@ export component SamplePage2 inherits Rectangle {
             color: #a6adc8;
             horizontal-alignment: center;
             wrap: word-wrap;
+        }
+
+        Text {
+            text: "Nav Payload[Defined in slint] : " + root.payload.message;
+            font-size: 16px;
+            color: #cdd6f4;
+            horizontal-alignment: center;
         }
 
         HorizontalLayout {
