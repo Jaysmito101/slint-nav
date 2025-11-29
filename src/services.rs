@@ -10,7 +10,7 @@ pub use sample2::*;
 mod nav;
 pub use nav::*;
 
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct ServicesApi {
     pub sample1_service: Sample1ServiceApi,
     pub sample2_service: Sample2ServiceApi,

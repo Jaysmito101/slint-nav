@@ -1,7 +1,7 @@
 use slint::{ComponentHandle, Weak};
 
 use crate::{
-    services::{Sample1FetchParams, Sample1FetchResult, ServicesApi},
+    services::{Sample1FetchParams, Sample1FetchResult, ServicesApi, NavServiceCommand},
     slint_bridge,
 };
 
@@ -66,30 +66,30 @@ impl SamplePage1Manager {
                 true
             });
 
-            ch.api.nav_service.register(
-                slint_bridge::NavPage::SamplePage1,
+            ch.api.nav_service.exec_command(
+                NavServiceCommand::Register(slint_bridge::NavPage::SamplePage1,
                 nav_handler,
-                ch.register.0.clone(),
+                ch.register.0.clone(),)
             )?;
         }
 
         let ch_clone = ch.clone();
         store.on_go_back(move || {
-            let _ = ch_clone.api.nav_service.back(ch_clone.navigate.0.clone());
+            let _ = ch_clone.api.nav_service.exec_command(NavServiceCommand::Back(ch_clone.navigate.0.clone()));
         });
 
         let ch_clone = ch.clone();
         store.on_go_next(move || {
-            let _ = ch_clone.api.nav_service.forward(ch_clone.navigate.0.clone());
+            let _ = ch_clone.api.nav_service.exec_command(NavServiceCommand::Forward(ch_clone.navigate.0.clone()));
         });
 
         let ch_clone = ch.clone();
         store.on_navigate_to_sample2(move || {
-            let _ = ch_clone.api.nav_service.navigate_to(
-                crate::services::NavURI::Sample2(slint_bridge::Sample2Payload {
+            let _ = ch_clone.api.nav_service.exec_command(
+                    NavServiceCommand::NavigateTo(crate::services::NavURI::Sample2(slint_bridge::Sample2Payload {
                     message: "Hello from Sample Page 1".into(),
                 }),
-                ch_clone.navigate.0.clone(),
+                ch_clone.navigate.0.clone(),)
             );
         });
 

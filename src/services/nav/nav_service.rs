@@ -24,7 +24,7 @@ impl NavServiceApi {
             let mut context = NavServiceContext::new(ui);
 
             loop {
-                match nav_api.commands.1.recv_async().await {
+                match nav_api.commands.rx.recv_async().await {
                     Ok(command) => match command {
                         NavServiceCommand::NavigateTo(uri, responder) => {
                             let result = context.navigate_to(uri);

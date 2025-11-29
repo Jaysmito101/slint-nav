@@ -18,25 +18,43 @@ impl NavURI {
     }
 }
 
-// this can totally be a trait with default impls
-// but just to keep the syntax similar to the slint
-// i am using a struct here
-callback_struct! {
-    NavEventHandlers {
-        on_navigate: Fn(&NavURI, &slint_bridge::AppWindow),
-        on_leave: Fn(&NavURI, &slint_bridge::AppWindow),
-        on_enter: Fn(&NavURI, &slint_bridge::AppWindow),
-        on_self_change: Fn(&NavURI, &slint_bridge::AppWindow),
-        allow_navigate: Fn(&NavURI, &slint_bridge::AppWindow) -> bool,
-    }
+pub trait NavEventHandler {
+        fn on_navigate(&NavURI, &slint_bridge::AppWindow);
+        fn on_leave(&NavURI, &slint_bridge::AppWindow);
+        fn on_enter(&NavURI, &slint_bridge::AppWindow);
+        fn on_self_change(&NavURI, &slint_bridge::AppWindow);
+        fn allow_navigate(&NavURI, &slint_bridge::AppWindow) -> bool;
 }
 
-define_service! {
-    NavService {
-        NavigateTo(uri: NavURI) -> bool,
-        GetCurrentURI() -> NavURI,
-        Back() -> bool,
-        Forward() -> bool,
-        Register(page: slint_bridge::NavPage, handlers: NavEventHandlers) -> (),
+pub enum NavServiceCommand{
+    NavigateTo(NavURI, flume::Sender<bool>),
+    GetCurrentURI(flume::Sender<NavURI>),
+    Back(flume::Sender<bool>),
+    Forward(flume::Sender<bool>),
+    Register(slint_bridge::NavPage, NavEventHandlers, flume::Sender<()>),
+}
+
+#[derive(Clone)]
+pub struct ServiceChannel {
+    pub tx: flume::Sender<NavServiceCommand>,
+    pub rx: flume::Receiver<NavServiceCommand>,
+}
+
+#[derive(Clone)]
+pub struct NavServiceApi {
+    pub commands: ServiceChannel,
+}
+
+impl NavServiceApi {
+    pub fn new() -> Self {
+        let (tx, rx) = flume::unbounded();
+        Self {
+            commands: ServiceChannel{tx, rx},
+        }
+    }
+
+    pub fn exec_command(&self, command: NavServiceCommand) -> Result<(), crate::Error> {
+        self.commands.tx.send(command)?;
+        Ok(())
     }
 }
