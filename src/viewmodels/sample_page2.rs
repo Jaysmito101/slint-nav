@@ -1,6 +1,6 @@
 use slint::{ComponentHandle, Weak};
 use crate::{
-    services::{Sample2ComputeParams, Sample2ComputeResult, ServicesApi, NavServiceCommand},
+    services::{Sample2ComputeParams, Sample2ComputeResult, ServicesApi, NavServiceCommand, NavURI, NavEventHandler},
     slint_bridge,
 };
 
@@ -10,15 +10,42 @@ pub struct SamplePage2Manager {}
 struct SamplePage2Channels {
     api: ServicesApi,
     navigate: (flume::Sender<bool>, flume::Receiver<bool>),
-    register: (flume::Sender<()>, flume::Receiver<()>),
 }
+
+#[derive(Clone, Copy)]
+struct NavigablePage;
+
+impl NavEventHandler for NavigablePage {
+    fn on_enter(&self, target_uri: &NavURI, ui: &slint_bridge::AppWindow) {
+        if let crate::services::NavURI::Sample2(payload) = target_uri {
+            println!("Entered Sample Page 2 with message: {}", payload.message);
+            let store = ui.global::<crate::slint_bridge::Sample2Store>();
+            store.set_nav_payload(payload.clone());
+        }
+    }
+            
+    fn on_leave(&self, _target_uri: &NavURI, _ui: &slint_bridge::AppWindow) {
+        println!("Leaving Sample Page 2");
+    }
+            
+    fn allow_navigate(&self, _target_uri: &NavURI, ui: &slint_bridge::AppWindow) -> bool {
+                let store = ui.global::<slint_bridge::Sample2Store>();
+                let is_loading = store.get_loading();
+                if is_loading {
+                    println!("Cannot navigate: Sample Page 2 is loading");
+                    return false;
+                }
+                println!("Navigation allowed from Sample Page 2");
+                true
+    }
+}
+
 
 impl SamplePage2Channels {
     pub fn new(api: ServicesApi) -> Self {
         Self {
             api,
             navigate: flume::unbounded(),
-            register: flume::unbounded(),
         }
     }
 }
@@ -33,54 +60,26 @@ impl SamplePage2Manager {
         let store = ui.global::<crate::slint_bridge::Sample2Store>();
         let ch = SamplePage2Channels::new(api.clone());
 
-        {
-            let ch = ch.clone();
-            let mut nav_handler = crate::services::NavEventHandlers::new();
+        let nav_handler: NavigablePage = NavigablePage;
             
-            nav_handler.on_enter(|uri, ui| {
-                if let crate::services::NavURI::Sample2(payload) = uri {
-                    println!("Entered Sample Page 2 with message: {}", payload.message);
-                    let store = ui.global::<crate::slint_bridge::Sample2Store>();
-                    store.set_nav_payload(payload.clone());
-                }
-            });
-            
-            nav_handler.on_leave(|_, _| {
-                println!("Leaving Sample Page 2");
-            });
-            
-            nav_handler.allow_navigate(move |_, ui| {
-                let store = ui.global::<slint_bridge::Sample2Store>();
-                let is_loading = store.get_loading();
-                if is_loading {
-                    println!("Cannot navigate: Sample Page 2 is loading");
-                    return false;
-                }
-                println!("Navigation allowed from Sample Page 2");
-                true
-            });
-
-            ch.api.nav_service.exec_command(
-                NavServiceCommand::Register(slint_bridge::NavPage::SamplePage2,
-                nav_handler,
-                ch.register.0.clone(),)
-            )?;
-        }
 
         let ch_clone = ch.clone();
+        let nav_handler: NavigablePage = nav_handler.clone();
         store.on_go_back(move || {
-            let _ = ch_clone.api.nav_service.exec_command(NavServiceCommand::Back(ch_clone.navigate.0.clone()));
+            let _ = ch_clone.api.nav_service.exec_command(NavServiceCommand::Back(Box::new(nav_handler), ch_clone.navigate.0.clone()));
         });
 
         let ch_clone = ch.clone();
+        let nav_handler: NavigablePage = nav_handler.clone();
         store.on_go_next(move || {
-            let _ = ch_clone.api.nav_service.exec_command(NavServiceCommand::Forward(ch_clone.navigate.0.clone()));
+            let _ = ch_clone.api.nav_service.exec_command(NavServiceCommand::Forward(Box::new(nav_handler), ch_clone.navigate.0.clone()));
         });
 
         let ch_clone = ch.clone();
+        let nav_handler: NavigablePage = nav_handler.clone();
         store.on_navigate_to_sample1(move || {
             let _ = ch_clone.api.nav_service.exec_command(
-                NavServiceCommand::NavigateTo(crate::services::NavURI::Sample1(crate::viewmodels::Sample1Payload {
+                NavServiceCommand::NavigateTo(Box::new(nav_handler), crate::services::NavURI::Sample1(crate::viewmodels::Sample1Payload {
                     message: "Hello from Sample Page 2".to_string(),
                 }),
                 ch_clone.navigate.0.clone(),)

@@ -1,4 +1,5 @@
-use crate::{callback_struct, define_service, slint_bridge};
+use crate::slint_bridge::{self};
+use super::nav_context::*;
 
 #[derive(convert_enum::From, Clone, Debug)]
 pub enum NavURI {
@@ -18,20 +19,12 @@ impl NavURI {
     }
 }
 
-pub trait NavEventHandler {
-        fn on_navigate(&NavURI, &slint_bridge::AppWindow);
-        fn on_leave(&NavURI, &slint_bridge::AppWindow);
-        fn on_enter(&NavURI, &slint_bridge::AppWindow);
-        fn on_self_change(&NavURI, &slint_bridge::AppWindow);
-        fn allow_navigate(&NavURI, &slint_bridge::AppWindow) -> bool;
-}
 
 pub enum NavServiceCommand{
-    NavigateTo(NavURI, flume::Sender<bool>),
+    NavigateTo(Box<dyn NavEventHandler>, NavURI, flume::Sender<bool>),
     GetCurrentURI(flume::Sender<NavURI>),
-    Back(flume::Sender<bool>),
-    Forward(flume::Sender<bool>),
-    Register(slint_bridge::NavPage, NavEventHandlers, flume::Sender<()>),
+    Back(Box<dyn NavEventHandler>, flume::Sender<bool>),
+    Forward(Box<dyn NavEventHandler>, flume::Sender<bool>),
 }
 
 #[derive(Clone)]

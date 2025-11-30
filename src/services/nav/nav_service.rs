@@ -1,7 +1,7 @@
-use crate::services::nav::nav_context::NavServiceContext;
 use crate::services::ServicesApi;
-
+use crate::slint_bridge::AppWindow;
 use super::nav_types::*;
+use super::nav_context::*;
 
 use slint::Weak;
 
@@ -21,30 +21,26 @@ impl NavServiceApi {
         let nav_api = self.clone();
 
         slint::spawn_local(async move {
-            let mut context = NavServiceContext::new(ui);
-
+            let current_uri: NavURI = NavURI::Home;
+            let ui: Weak<AppWindow> = ui;
+            let mut nav_history: NavHistory = NavHistory::new(current_uri);
             loop {
                 match nav_api.commands.rx.recv_async().await {
                     Ok(command) => match command {
-                        NavServiceCommand::NavigateTo(uri, responder) => {
-                            let result = context.navigate_to(uri);
+                        NavServiceCommand::NavigateTo(helper, uri, responder) => {
+                            let result = NavHelper::navigate(ui.clone(), helper, &mut nav_history, uri, NavDirection::Forward);
                             let _ = responder.send(result);
                         }
                         NavServiceCommand::GetCurrentURI(responder) => {
-                            let uri = context.current_uri();
-                            let _ = responder.send(uri);
+                            let _ = responder.send(nav_history.current_uri.clone());
                         }
-                        NavServiceCommand::Back(responder) => {
-                            let result = context.back();
+                        NavServiceCommand::Back(helper, responder) => {
+                            let result = NavHelper::back(ui.clone(), helper, &mut nav_history);
                             let _ = responder.send(result);
                         }
-                        NavServiceCommand::Forward(responder) => {
-                            let result = context.forward();
+                        NavServiceCommand::Forward(helper, responder) => {
+                            let result = NavHelper::forward(ui.clone(), helper, &mut nav_history);
                             let _ = responder.send(result);
-                        }
-                        NavServiceCommand::Register(page, handlers, responder) => {
-                            context.register_handlers(page, handlers);
-                            let _ = responder.send(());
                         }
                     },
                     Err(_) => {
