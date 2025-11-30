@@ -1,8 +1,11 @@
 use slint::{ComponentHandle, Weak};
 
 use crate::{
-    services::{NavURI, Sample1FetchParams, Sample1FetchResult, ServicesApi, NavServiceCommand, NavEventHandler},
-    slint_bridge,
+    services::{
+        NavEventHandler, NavServiceCommand, NavURI, Sample1FetchParams, Sample1FetchResult,
+        ServicesApi,
+    },
+    slint_bridge::{self, AppWindow},
 };
 
 #[derive(Debug, Clone)]
@@ -18,8 +21,8 @@ struct SamplePage1Channels {
     navigate: (flume::Sender<bool>, flume::Receiver<bool>),
 }
 
-#[derive(Clone, Copy)]
-struct NavigablePage;
+#[derive(Clone)]
+struct NavigablePage(Weak<AppWindow>);
 
 impl NavEventHandler for NavigablePage {
     fn on_enter(&self, target_uri: &NavURI, ui: &slint_bridge::AppWindow) {
@@ -44,6 +47,10 @@ impl NavEventHandler for NavigablePage {
         println!("Navigation allowed from Sample Page 1");
         true
     }
+
+    fn ui(&self) -> Weak<AppWindow> {
+        self.0.clone()
+    }
 }
 
 impl SamplePage1Channels {
@@ -62,32 +69,54 @@ impl SamplePage1Manager {
     ) -> Result<Self, crate::Error> {
         let (fetch_sender, fetch_receiver) = flume::unbounded::<Sample1FetchResult>();
 
-        let nav_handler: NavigablePage = NavigablePage;
+        let nav_handler: NavigablePage = NavigablePage(ui.as_weak());
         let store = ui.global::<crate::slint_bridge::Sample1Store>();
         let ch = SamplePage1Channels::new(api.clone());
 
-        let ch_clone = ch.clone();
-        let nav_handler: NavigablePage = nav_handler.clone();
-        store.on_go_back(move || {
-            let _ = ch_clone.api.nav_service.exec_command(NavServiceCommand::Back(Box::new(nav_handler), ch_clone.navigate.0.clone()));
-        });
+        {
+            let ch_clone = ch.clone();
+            let nav_handler: NavigablePage = nav_handler.clone();
+            store.on_go_back(move || {
+                let _ = ch_clone
+                    .api
+                    .nav_service
+                    .exec_command(NavServiceCommand::Back(
+                        Box::new(nav_handler.clone()),
+                        ch_clone.navigate.0.clone(),
+                    ));
+            });
+        }
 
-        let ch_clone = ch.clone();
-        let nav_handler: NavigablePage = nav_handler.clone();
-        store.on_go_next(move || {
-            let _ = ch_clone.api.nav_service.exec_command(NavServiceCommand::Forward(Box::new(nav_handler), ch_clone.navigate.0.clone()));
-        });
+        {
+            let ch_clone = ch.clone();
+            let nav_handler: NavigablePage = nav_handler.clone();
+            store.on_go_next(move || {
+                let _ = ch_clone
+                    .api
+                    .nav_service
+                    .exec_command(NavServiceCommand::Forward(
+                        Box::new(nav_handler.clone()),
+                        ch_clone.navigate.0.clone(),
+                    ));
+            });
+        }
 
-        let ch_clone = ch.clone();
-        let nav_handler: NavigablePage = nav_handler.clone();
-        store.on_navigate_to_sample2(move || {
-            let _ = ch_clone.api.nav_service.exec_command(
-                    NavServiceCommand::NavigateTo(Box::new(nav_handler), crate::services::NavURI::Sample2(slint_bridge::Sample2Payload {
-                    message: "Hello from Sample Page 1".into(),
-                }),
-                ch_clone.navigate.0.clone(),)
-            );
-        });
+        {
+            let ch_clone = ch.clone();
+            let nav_handler: NavigablePage = nav_handler.clone();
+            store.on_navigate_to_sample2(move || {
+                let _ = ch_clone
+                    .api
+                    .nav_service
+                    .exec_command(NavServiceCommand::NavigateTo(
+                        Box::new(nav_handler.clone()),
+                        crate::services::NavURI::Sample2(slint_bridge::Sample2Payload {
+                            message: "Hello from Sample Page 1".into(),
+                        }),
+                        ch_clone.navigate.0.clone(),
+                    ));
+            });
+        }
 
         let api_clone = api.clone();
         store.on_fetch_data(move || {

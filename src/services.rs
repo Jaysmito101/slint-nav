@@ -7,8 +7,8 @@ pub use sample1::*;
 mod sample2;
 pub use sample2::*;
 
-mod nav;
-pub use nav::*;
+pub mod nav;
+pub use nav::prelude::*;
 
 #[derive(Clone)]
 pub struct ServicesApi {
@@ -42,7 +42,7 @@ impl Services {
 }
 
 pub fn initialize(
-    ui: Weak<crate::slint_bridge::AppWindow>,
+    _ui: Weak<crate::slint_bridge::AppWindow>,
     tokio_handle: tokio::runtime::Handle,
 ) -> Result<Arc<Services>, crate::Error> {
     let api = ServicesApi::new();
@@ -57,10 +57,7 @@ pub fn initialize(
         .clone()
         .start_service(tokio_handle.clone(), api.clone())?;
 
-    let nav = api
-        .nav_service
-        .clone()
-        .start_service(ui, tokio_handle, api.clone())?;
+    let nav = api.nav_service.clone().start_service()?;
 
     let services = Services {
         sample1,

@@ -1,7 +1,11 @@
-pub mod nav_context;
-pub mod nav_service;
-pub mod nav_types;
+pub mod helper;
+pub mod impls;
+pub mod service;
+pub mod traits;
+pub mod types;
 
-pub use nav_service::*;
-pub use nav_types::*;
-pub use nav_context::*;
+pub mod prelude {
+    pub use super::service::NavService;
+    pub use super::traits::*;
+    pub use super::types::{NavServiceApi, NavServiceCommand, NavURI};
+}
